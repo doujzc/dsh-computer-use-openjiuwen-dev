@@ -1,7 +1,7 @@
 {
-  "name": "dsh-openjiuwen-computer-use",
-  "version": "0.5.1",
-  "description": "Computer Use for DeepSeek Harness with a pinned desktop SDK, live picture-in-picture and developer settings.",
+  "name": "dsh-openjiuwen-computer-use-dev",
+  "version": "0.5.2",
+  "description": "Developer edition of openJiuwen Computer Use for DeepSeek Harness, with live picture-in-picture and SDK debugging tools.",
   "type": "module",
   "main": "./host.js",
   "exports": {
@@ -67,7 +67,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/doujzc/dsh-computer-use-openjiuwen.git"
+    "url": "git+https://github.com/doujzc/dsh-computer-use-openjiuwen-dev.git"
   },
   "devDependencies": {
     "jsdom": "26.1.0",

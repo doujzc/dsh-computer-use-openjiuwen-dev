@@ -1,6 +1,6 @@
 // DSH provides React, themed controls, and the plugin detail slots.
 window.__ModuleLoader__.load({
-  id: 'dsh-openjiuwen-computer-use',
+  id: 'dsh-openjiuwen-computer-use-dev',
   factory(require) {
     const React = require('react')
     const { createPortal } = require('react-dom')
@@ -8,9 +8,11 @@ window.__ModuleLoader__.load({
     const { Button, Input, IconBranchOutlineRegular, IconRefreshOutlineRegular,
       IconShieldOutlineRegular, IconCheckCircleOutlineRegular, IconCloseOutlineRegular,
       IconFullscreenOutlineRegular } = require('@deepseek-ai/dsh-client-ui-primitives')
-    const packageName = 'dsh-openjiuwen-computer-use'
-    const panelId = 'openjiuwen-computer-use-debug'
-    const base = 'api/openjiuwen-computer-use/'
+    const namespace = 'openjiuwen-computer-use-dev'
+    const packageName = 'dsh-' + namespace
+    const panelId = namespace + '-debug'
+    const base = 'api/' + namespace + '/'
+    const previewPreferences = 'dsh-openjiuwen-computer-use.preview.'
     const publicSource = { repository: 'https://github.com/openjiuwen-ai/computer-use.git', branch: 'develop' }
     const buildSteps = ['fetch', 'install', 'build', 'verify']
     const copy = {
@@ -332,9 +334,9 @@ window.__ModuleLoader__.load({
     }
 
     function ConversationPreview({ sessionId, t }) {
-      const key = packageName + '.preview.chat.' + sessionId
+      const key = previewPreferences + 'chat.' + sessionId
       const [pref, setPref] = React.useState(() => readPreference(key) ?? {})
-      const [legacy] = React.useState(() => readPreference(packageName + '.preview.bounds'))
+      const [legacy] = React.useState(() => readPreference(previewPreferences + 'bounds'))
       const [anchor, setAnchor] = React.useState(null)
       const chat = anchor?.closest('[data-conversation-content]')
       const seat = React.useSyncExternalStore(subscribeHeaders, () => headers.get(sessionId))
@@ -746,7 +748,6 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
-        const namespace = 'openjiuwen-computer-use'
         ctx.effect(() => ctx.locale.register(namespace, copy))
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
           name: 'conversation.session.header.utilities', id: packageName, order: -6,

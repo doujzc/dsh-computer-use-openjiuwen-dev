@@ -15,10 +15,10 @@ import { OperationMonitor } from './monitor.js'
 import { RuntimeInstaller, sourceSettings } from './runtime-host.js'
 import { Sessions, checkoutPython, runtimeScript } from './sessions.js'
 
-export const name = 'openjiuwen-computer-use'
+export const name = 'openjiuwen-computer-use-dev'
 export const inject = ['tools']
 const defaults = { source: 'git', repository: 'https://github.com/openjiuwen-ai/computer-use.git', branch: 'develop' }
-const route = '/api/openjiuwen-computer-use'
+const route = '/api/' + name
 const standalone = Symbol('standalone')
 const execute = promisify(execFile)
 
@@ -38,7 +38,8 @@ function waitFor(promise, signal) {
 }
 
 export function apply(ctx) {
-  const root = resolve(process.env.DSH_HOME || join(homedir(), '.dsh'), name)
+  // Existing SDK environments and their launchers contain absolute paths.
+  const root = resolve(process.env.DSH_HOME || join(homedir(), '.dsh'), 'openjiuwen-computer-use')
   mkdirSync(root, { recursive: true, mode: 0o700 })
   const installer = new RuntimeInstaller(root)
   const monitor = new OperationMonitor(root, installer.python, error => ctx.logger?.warn('Operation monitor: ' + error.message))

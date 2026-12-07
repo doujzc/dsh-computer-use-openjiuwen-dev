@@ -1,10 +1,10 @@
-# openJiuwen Computer Use for DeepSeek Harness
+# openJiuwen Computer Use-dev for DeepSeek Harness
 
-在 DeepSeek Harness 对话里用 `computer_use` 读取窗口、操作界面，并用画中画查看 Agent 正在操作的应用。本插件由独立开发者维护。macOS 和 Windows 使用同一个插件安装包。
+在 DeepSeek Harness 对话里用 `computer_use` 读取窗口、操作界面，并用画中画查看 Agent 正在操作的应用。开发版另外提供 Debug 面板，用于切换 SDK、查看操作记录和调试。macOS 和 Windows 使用同一个安装包。
 
 ## 安装
 
-1. 从 [插件发布页](https://github.com/doujzc/dsh-computer-use-openjiuwen/releases/latest) 下载 `.tgz`。在 DeepSeek Harness 桌面版打开 **插件 → 添加插件**，选择安装包并启用 **openJiuwen Computer Use**。
+1. 从 [插件发布页](https://github.com/doujzc/dsh-computer-use-openjiuwen-dev/releases/latest) 下载 `.tgz`。在 DeepSeek Harness 桌面版打开 **插件 → 添加插件**，选择安装包并启用 **openJiuwen Computer Use-dev**。
 2. 在对话中输入「用 computer_use 读取一个已打开的窗口并给我看截图」。首次调用会联网下载并校验适合当前平台的 SDK，用 DSH 自带的 Python 3.12 安装运行依赖，然后继续执行这次调用。后续调用复用已安装的版本。
 3. macOS 请在「系统设置 → 隐私与安全性」中为启动 DSH 的应用开启**辅助功能**与**屏幕录制**。Windows 请从已登录且解锁的交互桌面启动 DSH。
 
@@ -13,8 +13,10 @@
 也可使用桌面版随附的 DSH CLI 安装。首次打开桌面版以初始化配置，退出桌面版后运行以下命令，再重新打开。
 
 ```sh
-dsh plugin --profile desktop add /absolute/path/to/dsh-openjiuwen-computer-use-0.5.1.tgz
+dsh plugin --profile desktop add /absolute/path/to/dsh-openjiuwen-computer-use-dev-0.5.2.tgz
 ```
+
+从 0.5.1 或更早版本升级时，先结束正在执行的桌面操作，在插件管理器停用旧的 **openJiuwen Computer Use**，再启用 **openJiuwen Computer Use-dev**。两个安装标识都提供 `computer_use`，每次启用一个。开发版继续读取原目录 `DSH_HOME/openjiuwen-computer-use/`，已安装的 SDK、Debug 配置、监控历史和已有对话的画中画设置会沿用。
 
 ## 对话画中画
 

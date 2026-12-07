@@ -24,6 +24,7 @@ async function settings(t, { status = {}, routes = {}, sessionId, lastMainSessio
     compile: { supported: false }, decisions: { supported: false }, ...status }
   const calls = []
   window.fetch = async (url, options) => {
+    assert.match(url, /^api\/openjiuwen-computer-use-dev\//)
     const route = url.split('/').pop()
     const body = options.body && JSON.parse(options.body)
     calls.push({ route, body })
@@ -36,7 +37,8 @@ async function settings(t, { status = {}, routes = {}, sessionId, lastMainSessio
     Button: ({ icon, variant, size, children, ...props }) => h('button', props, children),
     Input: ({ icon, ...props }) => h('input', props),
   }, { get(target, name) { return target[name] ?? (() => null) } })
-  window.__ModuleLoader__ = { load({ factory }) {
+  window.__ModuleLoader__ = { load({ id, factory }) {
+    assert.equal(id, 'dsh-openjiuwen-computer-use-dev')
     const client = factory(name => ({ react: React, 'react-dom': { createPortal } })[name] ?? primitive)
     client.apply({ effect: fn => fn(), locale: { register(_, values) { Object.assign(strings, values.en) } },
       slots: { inject: (_, fn) => fn(), register(meta, component) { slots.set(meta.name, component) } } })

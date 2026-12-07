@@ -2,7 +2,7 @@
   "repository": "https://gitcode.com/openJiuwen/computer-use.git",
   "branch": "develop",
   "commit": "49d06e277d0cd0a2dfad8be67909285e927238d0",
-  "releaseRepository": "doujzc/dsh-computer-use-openjiuwen",
+  "releaseRepository": "doujzc/dsh-computer-use-openjiuwen-dev",
   "tag": "sdk-49d06e277d0c",
   "assets": {
     "darwin-arm64": {

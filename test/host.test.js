@@ -18,7 +18,10 @@ function fixture(t) {
   let close
   apply({ tools: { register(tool) { tools.set(tool.name, tool); return () => tools.delete(tool.name) } },
     inject(names, setup) { if (names.includes('connection')) setup({ connection: { fetch: {
-      register(r) { routes.set(r.path.split('/').at(-1), r.fetch) },
+      register(r) {
+        assert.match(r.path, /^\/api\/openjiuwen-computer-use-dev\//)
+        routes.set(r.path.split('/').at(-1), r.fetch)
+      },
     } } }) },
     on(event, fn) { if (event === 'dispose') close = fn },
   })

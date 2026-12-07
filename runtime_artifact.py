@@ -65,7 +65,7 @@ def extract(archive, checkout):
 
 
 def fetch(checkout, identity, url):
-    request = Request(url, headers={"User-Agent": "dsh-computer-use-openjiuwen"})
+    request = Request(url, headers={"User-Agent": "dsh-computer-use-openjiuwen-dev"})
     with tempfile.TemporaryFile() as archive:
         with urlopen(request, timeout=90) as response:
             shutil.copyfileobj(response, archive, 1 << 20)
