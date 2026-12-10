@@ -35,6 +35,14 @@ class Records(unittest.TestCase):
         self.history = History(self.path)
         self.addCleanup(self.history.db.close)
 
+    def test_returned_script_and_caught_read_failure_are_both_visible(self):
+        self.db.execute("UPDATE calls SET state='returned', ended=3 WHERE id='c'")
+        self.db.execute("INSERT INTO operations(id,call_id,actor,method,state,started,ended) "
+                        "VALUES('r','c','main','read','failed',1,2)")
+        self.db.commit()
+        rows, _ = self.history.rows("chat", "all", 10)
+        self.assertEqual([(r[3], r[6]) for r in rows], [("read", "failed"), ("call", "returned")])
+
     def test_select_dispatch_and_real_retry_keep_one_row_per_actual_action(self):
         effects = []
         writer = self.writer

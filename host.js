@@ -13,7 +13,7 @@ import { loadConfig, publicConfig, saveConfig } from './decisions.js'
 import { runDiagnostics } from './health.js'
 import { OperationMonitor } from './monitor.js'
 import { RuntimeInstaller, sourceSettings } from './runtime-host.js'
-import { Sessions, checkoutPython, runtimeScript } from './sessions.js'
+import { beforeDispatch, Sessions, checkoutPython, runtimeScript } from './sessions.js'
 
 export const name = 'openjiuwen-computer-use-dev'
 export const inject = ['tools']
@@ -29,9 +29,9 @@ function readJson(path, fallback) {
 
 function waitFor(promise, signal) {
   if (!signal) return promise
-  signal.throwIfAborted()
+  if (signal.aborted) return Promise.reject(beforeDispatch(signal.reason))
   return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason)
+    const abort = () => reject(beforeDispatch(signal.reason))
     signal.addEventListener('abort', abort, { once: true })
     promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort))
   })
