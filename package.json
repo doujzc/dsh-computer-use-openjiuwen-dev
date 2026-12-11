@@ -1,8 +1,9 @@
 {
   "name": "dsh-openjiuwen-computer-use-dev",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Developer edition of openJiuwen Computer Use for DeepSeek Harness, with live picture-in-picture and SDK debugging tools.",
   "type": "module",
+  "icon": "./logo.webp",
   "main": "./host.js",
   "exports": {
     ".": "./host.js",
@@ -11,6 +12,7 @@
     "./locale/*.json": "./locale/*.json"
   },
   "files": [
+    "logo.webp",
     "host.js",
     "sessions.js",
     "runtime-host.js",
