@@ -67,10 +67,15 @@ function stop(connection) {
   if (connection) return connection.stop ? connection.stop() : connection.client.close()
 }
 
-function abortable(work, signal, reason) {
+export function beforeDispatch(reason) {
+  const detail = typeof reason === 'string' ? reason : typeof reason?.message === 'string' ? reason.message : ''
+  return new Error('Computer Use aborted before dispatch. Code execution did not start.' + (detail ? ' ' + detail : ''))
+}
+
+function abortable(work, signal, reason, shouldInterrupt = () => true) {
   if (signal.aborted) return Promise.reject(reason())
   return new Promise((resolve, reject) => {
-    const abort = () => reject(reason())
+    const abort = () => { if (shouldInterrupt()) reject(reason()) }
     signal.addEventListener('abort', abort, { once: true })
     work.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort))
   })
@@ -92,7 +97,7 @@ export class Sessions {
     this.open = options?.open ?? connect
   }
 
-  #run(key, checkout, signal, decisions, invoke) {
+  #run(key, checkout, signal, decisions, invoke, clearOnCancel = false) {
     if (this.#closed) return Promise.reject(new Error('Computer Use has stopped'))
     let entry = this.#entries.get(key)
     if (!entry) {
@@ -131,15 +136,31 @@ export class Sessions {
       }
       active.throwIfAborted()
       invoked = true
-      return invoke({ key, client: entry.connection.client, token: entry.connection.token, signal: active })
+      const connection = entry.connection
+      const pending = invoke({ key, client: connection.client, token: connection.token, signal: active })
+      if (!clearOnCancel) return pending
+      try {
+        return await abortable(pending, active, () => active.reason)
+      } catch (error) {
+        if (!signal?.aborted || life.aborted) throw error
+        // The MCP client discards the reply once it sends notifications/cancelled.
+        // Retire just this worker before allowing queued code into a fresh namespace.
+        entry.connection = null
+        this.previews.end(key, connection.client)
+        entry.cancellationCleanup = stop(connection)
+        try { await entry.cancellationCleanup } catch (cleanup) {
+          throw new Error('Computer Use cancelled after dispatch. Completion unknown. Worker cleanup unconfirmed.', { cause: cleanup })
+        }
+        throw new Error('Computer Use cancelled after dispatch. Completion unknown. Python variables and handles cleared.')
+      }
     })
     // A caller may cancel while queued. Its place in the queue remains ordered until
     // the previous call settles or a reset detaches the entire old generation.
     entry.tail = work.catch(() => {})
     return abortable(work, active, () => {
-      if (!life.aborted || active.reason !== life.reason) return active.reason
+      if (!life.aborted || active.reason !== life.reason) return invoked ? new Error('Computer Use cancelled. Completion unknown.') : beforeDispatch(active.reason)
       return invoked ? life.reason : new Error('Computer Use session was reset before dispatch. Code execution did not start.')
-    })
+    }, () => !invoked || life.aborted || !clearOnCancel)
   }
 
   call(key, checkout, tool, args, signal, decisions, record) {
@@ -156,7 +177,7 @@ export class Sessions {
       } finally {
         this.monitor?.unassign(record)
       }
-    })
+    }, tool.name === 'computer_use')
   }
 
   async diagnose(key, checkout, signal, inspect, decisions) {
@@ -185,7 +206,7 @@ export class Sessions {
     this.#entries.delete(key)
     this.previews.end(key)
     entry.controller.abort(new Error('Computer Use session was reset. Previously sent actions may have run.'))
-    const pending = Promise.all([this.#releases.get(key), stop(entry.connection)]).finally(() => {
+    const pending = Promise.all([this.#releases.get(key), entry.cancellationCleanup, stop(entry.connection)]).finally(() => {
       if (this.#releases.get(key) === pending) this.#releases.delete(key)
     })
     this.#releases.set(key, pending)

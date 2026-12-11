@@ -183,7 +183,10 @@ class History:
                         c["id"],
                     )
                 )
-            if actor != "dec" and (not c["oid"] or c["state"] in ("failed", "unknown", "not_started")):
+            caught_failure = c["state"] == "returned" and any(
+                op["op_state"] in ("failed", "unknown", "not_dispatched", "interrupted") for op in operations
+            )
+            if actor != "dec" and (not c["oid"] or caught_failure or c["state"] in ("failed", "unknown", "not_started")):
                 result.append(
                     (
                         c["id"],

@@ -139,3 +139,22 @@ test('a native-cleanup-pending result stays visible and reset starts a fresh nam
   assert.deepEqual(calls, [[1, 'lost'], [2, 'answer']])
   await sessions.close()
 })
+
+test('DSH structured cancellation reports dispatch and the next namespace', async () => {
+  const began = Promise.withResolvers()
+  const finish = Promise.withResolvers()
+  const { sessions, events } = setup(code => {
+    if (code === 'read') { began.resolve(); return finish.promise }
+    return code
+  })
+  const controller = new AbortController()
+  const call = sessions.call('a', 'v', tool, { code: 'read' }, controller.signal)
+  await began.promise
+  controller.abort({ kind: 'user' })
+  await assert.rejects(call, /cancelled.*completion unknown.*variables and handles cleared/i)
+  finish.resolve()
+  assert.equal(await sessions.call('a', 'v', tool, { code: 'next' }, signal), 'next')
+  assert.deepEqual(events, ['open v1', 'call v1 read', 'close v1', 'open v2', 'call v2 next'])
+  await assert.rejects(sessions.call('a', 'v', tool, { code: 'skip' }, controller.signal), /before dispatch/i)
+  await sessions.close()
+})
